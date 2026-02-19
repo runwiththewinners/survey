@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RWTW — Get Started</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700; --gold-dim: #c9a800;
+    --bg: #060609; --surface: #0d0d14; --surface2: #14141f; --surface3: #1a1a28;
+    --border: #1f1f30; --border-light: #2a2a3e;
+    --text: #eeeef2; --text-secondary: #a0a0b8; --muted: #5c5c72;
+    --green: #00d67d; --green-dim: #00b368; --red: #ff4757;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; position: relative; overflow-x: hidden;
+  }
+  body::before { content: ''; position: fixed; top: -30%; left: -10%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(255,215,0,0.04) 0%, transparent 70%); pointer-events: none; }
+  body::after { content: ''; position: fixed; bottom: -20%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(255,215,0,0.025) 0%, transparent 70%); pointer-events: none; }
+  .survey-wrap { width: 100%; max-width: 660px; position: relative; z-index: 1; }
+  .rwtw-brand { text-align: center; margin-bottom: 12px; }
+  .rwtw-logo { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 4px; color: var(--gold); opacity: 0.7; }
+  .header { text-align: center; margin-bottom: 40px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.04)); border: 1px solid rgba(255,215,0,0.2); color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; padding: 8px 18px; border-radius: 100px; margin-bottom: 24px; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 7vw, 54px); letter-spacing: 3px; line-height: 0.95; margin-bottom: 14px; color: #fff; }
+  h1 span { color: var(--gold); text-shadow: 0 0 40px rgba(255,215,0,0.2); }
+  .subtitle { color: var(--muted); font-size: 14px; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .progress-bar { flex: 1; background: var(--surface2); border-radius: 100px; height: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); border-radius: 100px; transition: width 0.6s cubic-bezier(.22,1,.36,1); width: 0%; box-shadow: 0 0 12px rgba(255,215,0,0.3); }
+  .progress-text { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 40px 36px; display: none; position: relative; overflow: hidden; }
+  .question-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.2), transparent); }
+  .question-card.active { display: block; animation: fadeUp 0.45s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .q-number { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; opacity: 0.8; }
+  .q-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(24px, 4.5vw, 32px); letter-spacing: 1.5px; margin-bottom: 6px; line-height: 1.1; color: #fff; }
+  .q-hint { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .options { display: grid; gap: 10px; }
+  .options.cols-2 { grid-template-columns: 1fr 1fr; }
+  .options.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 520px) { .options.cols-4 { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 480px) { .question-card { padding: 28px 22px; } }
+  .option-btn { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 14px; color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; padding: 16px 12px; text-align: center; transition: all 0.2s cubic-bezier(.22,1,.36,1); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1.3; }
+  .option-btn .icon { font-size: 22px; display: block; }
+  .option-btn .sub { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .option-btn:hover { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.04); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .option-btn.selected { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.06)); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.08), inset 0 0 20px rgba(255,215,0,0.03); }
+  .option-btn.selected .sub { color: var(--gold); opacity: 0.7; }
+  .option-btn.selected::after { content: '✓'; position: absolute; top: 8px; right: 10px; font-size: 11px; color: var(--gold); font-weight: 800; }
+  .state-search { width: 100%; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 14px 18px; outline: none; transition: border-color 0.2s; }
+  .state-search::placeholder { color: var(--muted); }
+  .state-search:focus { border-color: rgba(255,215,0,0.4); }
+  .state-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; margin-top: 14px; padding-right: 4px; }
+  .state-grid::-webkit-scrollbar { width: 4px; }
+  .state-grid::-webkit-scrollbar-track { background: transparent; }
+  .state-grid::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+  .state-btn { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text-secondary); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 10px 12px; text-align: center; transition: all 0.18s; }
+  .state-btn:hover { border-color: rgba(255,215,0,0.3); color: var(--text); }
+  .state-btn.selected { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.06)); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+  .state-btn.hidden { display: none; }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; }
+  .btn-back { background: none; border: 1.5px solid var(--border); border-radius: 10px; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; padding: 12px 24px; transition: all 0.2s; }
+  .btn-back:hover { border-color: var(--text-secondary); color: var(--text); }
+  .btn-next { background: linear-gradient(135deg, var(--gold), #e5c200); border: none; border-radius: 10px; color: #000; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; padding: 12px 28px; transition: all 0.2s; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 16px rgba(255,215,0,0.15); }
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(255,215,0,0.25); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+  .multi-note { font-size: 12px; color: var(--muted); }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.25); border-top-color: #000; border-radius: 50%; animation: spin 0.6s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 24px; font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; transition: transform 0.4s cubic-bezier(.22,1,.36,1); z-index: 999; white-space: nowrap; box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .toast.success .dot { background: var(--green); box-shadow: 0 0 8px rgba(0,214,125,0.4); }
+  .toast.error .dot { background: var(--red); }
+
+  /* ===== RESULTS ===== */
+  #results-screen { display: none; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; position: relative; overflow: hidden; padding: 0; }
+  #results-screen::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent); }
+  #results-screen.visible { display: block; animation: fadeUp 0.5s cubic-bezier(.22,1,.36,1) forwards; }
+  .results-hero { padding: 44px 36px 32px; background: linear-gradient(180deg, rgba(255,215,0,0.04), transparent); }
+  .results-hero .trophy { font-size: 52px; margin-bottom: 16px; }
+  .results-hero h2 { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 3px; margin-bottom: 8px; color: #fff; }
+  .results-hero h2 span { color: var(--gold); }
+  .results-hero p { color: var(--muted); font-size: 14px; max-width: 380px; margin: 0 auto; line-height: 1.6; }
+  .rec-section { padding: 0 28px 32px; }
+  .rec-label { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; opacity: 0.7; }
+  .rec-card { background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,215,0,0.02)); border: 1.5px solid rgba(255,215,0,0.25); border-radius: 16px; padding: 28px 24px; margin-bottom: 12px; text-align: left; position: relative; overflow: hidden; }
+  .rec-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.4), transparent); }
+  .rec-card .tier-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,215,0,0.15); border-radius: 100px; padding: 5px 14px; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; }
+  .rec-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: #fff; margin-bottom: 4px; }
+  .rec-card .rec-price { font-size: 14px; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
+  .rec-card .rec-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+  .rec-card .rec-highlights { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .rec-card .rec-highlights span { background: rgba(255,215,0,0.06); border: 1px solid rgba(255,215,0,0.12); border-radius: 8px; padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--gold); }
+  .btn-join { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--gold), #e5c200); border: none; border-radius: 10px; color: #000; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; padding: 13px 28px; transition: all 0.2s; text-decoration: none; box-shadow: 0 2px 16px rgba(255,215,0,0.2); width: 100%; justify-content: center; }
+  .btn-join:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(255,215,0,0.3); }
+  .also-rec { padding: 0 28px 8px; }
+  .also-rec .rec-label { margin-bottom: 12px; }
+  .mini-rec { display: flex; align-items: center; gap: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 10px; text-align: left; text-decoration: none; transition: all 0.2s; cursor: pointer; }
+  .mini-rec:hover { border-color: rgba(255,215,0,0.3); background: var(--surface3); }
+  .mini-rec .mini-icon { font-size: 28px; flex-shrink: 0; }
+  .mini-rec .mini-info { flex: 1; }
+  .mini-rec .mini-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1.5px; color: #fff; margin-bottom: 2px; }
+  .mini-rec .mini-desc { font-size: 11px; color: var(--muted); }
+  .mini-rec .mini-price { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .mini-rec .mini-arrow { color: var(--muted); font-size: 16px; transition: color 0.2s; }
+  .mini-rec:hover .mini-arrow { color: var(--gold); }
+  .chalk-cta { margin: 0 28px 28px; background: linear-gradient(135deg, rgba(0,214,125,0.08), rgba(0,214,125,0.02)); border: 1.5px solid rgba(0,214,125,0.25); border-radius: 16px; padding: 24px; text-align: left; position: relative; overflow: hidden; display: none; }
+  .chalk-cta.visible { display: block; animation: fadeUp 0.4s 0.2s both; }
+  .chalk-cta::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,214,125,0.4), transparent); }
+  .chalk-cta .chalk-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,214,125,0.15); border-radius: 100px; padding: 4px 12px; font-size: 10px; font-weight: 700; color: var(--green); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .chalk-cta h4 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1.5px; color: #fff; margin-bottom: 6px; }
+  .chalk-cta .chalk-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+  .chalk-cta .chalk-state-note { font-size: 11px; color: var(--green); margin-bottom: 16px; font-weight: 600; opacity: 0.8; }
+  .btn-chalk { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--green), var(--green-dim)); border: none; border-radius: 10px; color: #000; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; padding: 12px 24px; transition: all 0.2s; text-decoration: none; box-shadow: 0 2px 16px rgba(0,214,125,0.15); width: 100%; justify-content: center; }
+  .btn-chalk:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(0,214,125,0.25); }
+  .summary-section { padding: 0 28px 32px; }
+  .summary-section .rec-label { margin-bottom: 10px; }
+  .results-grid { display: grid; gap: 6px; text-align: left; }
+  .result-row { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; gap: 12px; }
+  .result-row .label { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; flex-shrink: 0; }
+  .result-row .value { font-weight: 700; color: var(--gold); text-align: right; font-size: 12px; }
+  .config-warning { background: rgba(255,71,87,0.06); border: 1px solid rgba(255,71,87,0.2); border-radius: 12px; padding: 14px 18px; margin-bottom: 24px; font-size: 13px; color: #ff8a94; display: none; line-height: 1.5; }
+  .config-warning strong { color: var(--red); }
+  .config-warning code { background: rgba(255,71,87,0.1); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"><span class="dot"></span><span id="toast-msg">Saved!</span></div>
+<div class="survey-wrap">
+  <div class="rwtw-brand"><div class="rwtw-logo">RUN WITH THE WINNERS</div></div>
+  <div class="config-warning" id="config-warning">⚠️ <strong>Setup needed:</strong> Replace <code>YOUR_SUPABASE_URL</code> and <code>YOUR_SUPABASE_ANON_KEY</code> with your real Supabase credentials.</div>
+  <div class="header">
+    <div class="badge">🏆 WELCOME TO RWTW</div>
+    <h1>LET'S BUILD YOUR<br><span>WINNING PLAN</span></h1>
+    <p class="subtitle">Answer a few quick questions so we can recommend the best package for your game</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text">1 / 7</div>
+  </div>
+
+  <!-- Q1 — Sports -->
+  <div class="question-card active" id="q1">
+    <div class="q-number">Question 1 of 7</div>
+    <div class="q-title">What sports do you bet on?</div>
+    <div class="q-hint">Select all that apply</div>
+    <div class="options cols-4" data-multi="true">
+      <button class="option-btn" data-val="NFL"><span class="icon">🏈</span>NFL</button>
+      <button class="option-btn" data-val="NBA"><span class="icon">🏀</span>NBA</button>
+      <button class="option-btn" data-val="MLB"><span class="icon">⚾</span>MLB</button>
+      <button class="option-btn" data-val="NHL"><span class="icon">🏒</span>NHL</button>
+      <button class="option-btn" data-val="UFC"><span class="icon">🥊</span>UFC</button>
+      <button class="option-btn" data-val="Boxing"><span class="icon">🥋</span>Boxing</button>
+      <button class="option-btn" data-val="Soccer"><span class="icon">⚽</span>Soccer</button>
+      <button class="option-btn" data-val="Tennis"><span class="icon">🎾</span>Tennis</button>
+    </div>
+    <div class="actions"><span class="multi-note">Select multiple</span><button class="btn-next" id="next1" disabled onclick="goNext(1)">Next →</button></div>
+  </div>
+
+  <!-- Q2 — Frequency -->
+  <div class="question-card" id="q2">
+    <div class="q-number">Question 2 of 7</div>
+    <div class="q-title">How often do you bet?</div>
+    <div class="q-hint">Pick one</div>
+    <div class="options cols-2" data-multi="false">
+      <button class="option-btn" data-val="Daily"><span class="icon">⚡</span>Daily</button>
+      <button class="option-btn" data-val="Few Times a Week"><span class="icon">🔥</span>Few Times a Week</button>
+      <button class="option-btn" data-val="Weekends Only"><span class="icon">📅</span>Weekends Only</button>
+      <button class="option-btn" data-val="Just Getting Started"><span class="icon">🌱</span>Just Getting Started</button>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(2)">← Back</button><button class="btn-next" id="next2" disabled onclick="goNext(2)">Next →</button></div>
+  </div>
+
+  <!-- Q3 — Experience -->
+  <div class="question-card" id="q3">
+    <div class="q-number">Question 3 of 7</div>
+    <div class="q-title">How long have you been betting?</div>
+    <div class="q-hint">Pick one</div>
+    <div class="options cols-2" data-multi="false">
+      <button class="option-btn" data-val="0–6 Months"><span class="icon">🌱</span>0–6 Months</button>
+      <button class="option-btn" data-val="6M–2 Years"><span class="icon">📈</span>6 Mo – 2 Years</button>
+      <button class="option-btn" data-val="2–4 Years"><span class="icon">💪</span>2–4 Years</button>
+      <button class="option-btn" data-val="4+ Years"><span class="icon">👑</span>4+ Years</button>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(3)">← Back</button><button class="btn-next" id="next3" disabled onclick="goNext(3)">Next →</button></div>
+  </div>
+
+  <!-- Q4 — Bet Size -->
+  <div class="question-card" id="q4">
+    <div class="q-number">Question 4 of 7</div>
+    <div class="q-title">What's your average bet size?</div>
+    <div class="q-hint">Pick one</div>
+    <div class="options cols-2" data-multi="false">
+      <button class="option-btn" data-val="Under $25"><span class="icon">💵</span>Under $25</button>
+      <button class="option-btn" data-val="$25–$100"><span class="icon">💵💵</span>$25 – $100</button>
+      <button class="option-btn" data-val="$100–$500"><span class="icon">💰</span>$100 – $500</button>
+      <button class="option-btn" data-val="$500+"><span class="icon">🤑</span>$500+</button>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(4)">← Back</button><button class="btn-next" id="next4" disabled onclick="goNext(4)">Next →</button></div>
+  </div>
+
+  <!-- Q5 — Bet Types -->
+  <div class="question-card" id="q5">
+    <div class="q-number">Question 5 of 7</div>
+    <div class="q-title">What types of bets do you prefer?</div>
+    <div class="q-hint">Select all that apply</div>
+    <div class="options cols-2" data-multi="true">
+      <button class="option-btn" data-val="Moneyline"><span class="icon">🎯</span>Moneyline</button>
+      <button class="option-btn" data-val="Spread"><span class="icon">📊</span>Spread</button>
+      <button class="option-btn" data-val="Over/Under"><span class="icon">⚖️</span>Over / Under</button>
+      <button class="option-btn" data-val="Parlays"><span class="icon">🔗</span>Parlays</button>
+      <button class="option-btn" data-val="Props"><span class="icon">🎲</span>Player Props</button>
+      <button class="option-btn" data-val="Same Game Parlay"><span class="icon">🔥</span>Same Game Parlay</button>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(5)">← Back</button><button class="btn-next" id="next5" disabled onclick="goNext(5)">Next →</button></div>
+  </div>
+
+  <!-- Q6 — What Matters Most -->
+  <div class="question-card" id="q6">
+    <div class="q-number">Question 6 of 7</div>
+    <div class="q-title">What matters most to you?</div>
+    <div class="q-hint">Pick one</div>
+    <div class="options cols-2" data-multi="false">
+      <button class="option-btn" data-val="Winning Picks Daily"><span class="icon">📬</span>Winning Picks Daily<span class="sub">Consistent plays every day</span></button>
+      <button class="option-btn" data-val="Props & SGP Builds"><span class="icon">🎲</span>Props & SGP Builds<span class="sub">Player props & same game parlays</span></button>
+      <button class="option-btn" data-val="VIP High-Stakes Access"><span class="icon">👑</span>VIP High-Stakes Access<span class="sub">Elite plays for serious bettors</span></button>
+      <button class="option-btn" data-val="Learning to Build My Edge"><span class="icon">📚</span>Build My Own Edge<span class="sub">Learn strategy & analysis</span></button>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(6)">← Back</button><button class="btn-next" id="next6" disabled onclick="goNext(6)">Next →</button></div>
+  </div>
+
+  <!-- Q7 — Location -->
+  <div class="question-card" id="q7">
+    <div class="q-number">Question 7 of 7</div>
+    <div class="q-title">Where are you located?</div>
+    <div class="q-hint">This helps us recommend the best tools available in your area</div>
+    <div class="state-select-wrap">
+      <input type="text" class="state-search" id="state-search" placeholder="Search your state or province…" autocomplete="off">
+      <div class="state-grid" id="state-grid"></div>
+    </div>
+    <div class="actions"><button class="btn-back" onclick="goBack(7)">← Back</button><button class="btn-next" id="next7" disabled onclick="submitSurvey(this)"><span id="submit-label">See My Plan →</span><span class="spinner" id="submit-spinner"></span></button></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-screen">
+    <div class="results-hero">
+      <div class="trophy">🏆</div>
+      <h2>YOUR <span>WINNING PLAN</span></h2>
+      <p>Based on your answers, here's what we recommend to take your betting to the next level.</p>
+    </div>
+    <div class="rec-section">
+      <div class="rec-label">⭐ BEST FIT FOR YOU</div>
+      <div class="rec-card" id="primary-rec">
+        <div class="tier-badge" id="rec-tier-badge"></div>
+        <h3 id="rec-tier-name"></h3>
+        <div class="rec-price" id="rec-tier-price"></div>
+        <div class="rec-desc" id="rec-tier-desc"></div>
+        <div class="rec-highlights" id="rec-highlights"></div>
+        <a href="#" class="btn-join" id="rec-join-btn" target="_blank">Join Now →</a>
+      </div>
+    </div>
+    <div class="also-rec" id="also-rec-section">
+      <div class="rec-label">ALSO WORTH CHECKING OUT</div>
+      <div id="also-rec-list"></div>
+    </div>
+    <div class="chalk-cta" id="chalk-cta">
+      <div class="chalk-badge">🟢 AVAILABLE IN YOUR STATE</div>
+      <h4>GET $100 FREE ON CHALKBOARD</h4>
+      <div class="chalk-desc">Chalkboard is a daily fantasy / pick'em platform available in your state. Sign up through our link and start with $100 in free plays — the perfect complement to your RWTW picks.</div>
+      <div class="chalk-state-note" id="chalk-state-note">✓ Available in <span id="chalk-state-name">your state</span></div>
+      <a href="https://go.chalkboard.io/websignup-v1-tt?utm_source=promo&offer=flare" class="btn-chalk" id="chalk-join-btn" target="_blank">Claim $100 Free →</a>
+    </div>
+    <div class="summary-section">
+      <div class="rec-label">YOUR ANSWERS</div>
+      <div class="results-grid" id="results-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  //  🔧 CONFIGURATION
+  // ============================================================
+  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+  const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const TABLE_NAME   = 'survey_responses';
+
+  // Whop product IDs & checkout URLs
+  const WHOP_BASE = 'https://whop.com/checkout';
+  const PRODUCTS = {
+    free:         'prod_OVVaWf1nemJrp',
+    premium:      'prod_o1jjamUG8rP8W',
+    high_rollers: 'prod_bNsUIqwSfzLzU',
+    player_props: 'prod_RYRii4L26sK9m',
+    max_bet:      'prod_12U89lKiPpVxP'
+  };
+
+  function whopUrl(productId) {
+    return `${WHOP_BASE}/${productId}`;
+  }
+
+  const CHALKBOARD_URL = 'https://go.chalkboard.io/websignup-v1-tt?utm_source=promo&offer=flare';
+  // ============================================================
+
+  const CHALK_STATES = [
+    'Alaska','Arkansas','California','Delaware','Florida','Georgia','Illinois',
+    'Indiana','Kansas','Kentucky','Maine','Massachusetts','Minnesota','Missouri',
+    'Nebraska','New Hampshire','New Mexico','North Carolina','North Dakota',
+    'Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina',
+    'South Dakota','Texas','Utah','Vermont','Virginia','Washington, D.C.',
+    'West Virginia','Wisconsin','Wyoming','Canada (excl. Ontario)'
+  ];
+
+  const ALL_STATES = [
+    'Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut',
+    'Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa',
+    'Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan',
+    'Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada',
+    'New Hampshire','New Jersey','New Mexico','New York','North Carolina',
+    'North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island',
+    'South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont',
+    'Virginia','Washington','Washington, D.C.','West Virginia','Wisconsin',
+    'Wyoming','Canada (excl. Ontario)','Other / International'
+  ];
+
+  const TIERS = {
+    'High Rollers': {
+      icon: '👑', badge: '👑 ELITE TIER', name: 'HIGH ROLLERS',
+      price: '$249.99 / month',
+      desc: 'Our most exclusive tier with VIP high-stakes picks, direct strategist access, and plays designed for serious bettors who go big.',
+      highlights: ['VIP Picks', 'High-Stakes Plays', 'Direct Access', 'Priority Alerts'],
+      url: whopUrl(PRODUCTS.high_rollers)
+    },
+    'Premium': {
+      icon: '🔥', badge: '🔥 MOST POPULAR', name: 'PREMIUM',
+      price: '$39.99 / week',
+      desc: 'The complete package — daily picks across all sports, full strategy breakdowns, and community access. Perfect for bettors ready to level up.',
+      highlights: ['Daily Picks', 'All Sports', 'Strategy Breakdowns', 'Full Community Access'],
+      url: whopUrl(PRODUCTS.premium)
+    },
+    'Player Props': {
+      icon: '🎲', badge: '🎲 PROPS SPECIALIST', name: 'PLAYER PROPS',
+      price: 'See pricing',
+      desc: 'Focused player prop picks with detailed analysis. Ideal if you love betting on individual player performance and building SGPs.',
+      highlights: ['Player Props', 'SGP Builds', 'Stat Analysis', 'Daily Prop Picks'],
+      url: whopUrl(PRODUCTS.player_props)
+    }
+  };
+
+  const answers = {};
+  const TOTAL = 7;
+  const labels = { 1:'Sports', 2:'Frequency', 3:'Experience', 4:'Avg Bet Size', 5:'Bet Types', 6:'Priority', 7:'Location' };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (SUPABASE_URL==='YOUR_SUPABASE_URL'||SUPABASE_KEY==='YOUR_SUPABASE_ANON_KEY')
+      document.getElementById('config-warning').style.display='block';
+    updateProgress(1); setupHandlers(); buildStateGrid();
+  });
+
+  function buildStateGrid() {
+    const grid=document.getElementById('state-grid');
+    ALL_STATES.forEach(st => {
+      const btn=document.createElement('button');
+      btn.className='state-btn'; btn.dataset.val=st; btn.textContent=st;
+      btn.addEventListener('click',()=>{
+        grid.querySelectorAll('.state-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected'); answers[7]=[st];
+        document.getElementById('next7').disabled=false;
+      });
+      grid.appendChild(btn);
+    });
+    document.getElementById('state-search').addEventListener('input',e=>{
+      const q=e.target.value.toLowerCase();
+      grid.querySelectorAll('.state-btn').forEach(b=>b.classList.toggle('hidden',!b.dataset.val.toLowerCase().includes(q)));
+    });
+  }
+
+  function setupHandlers() {
+    document.querySelectorAll('.question-card').forEach((card,idx)=>{
+      const q=idx+1; if(q===7)return;
+      const isMulti=card.querySelector('.options')?.dataset.multi==='true';
+      const nextBtn=card.querySelector('.btn-next');
+      card.querySelectorAll('.option-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(!isMulti){card.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');answers[q]=[btn.dataset.val]}
+          else{btn.classList.toggle('selected');answers[q]=[...card.querySelectorAll('.option-btn.selected')].map(b=>b.dataset.val)}
+          nextBtn.disabled=!answers[q]||answers[q].length===0;
+        });
+      });
+    });
+  }
+
+  function showCard(id){const el=document.getElementById(id);el.classList.remove('active');void el.offsetWidth;el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+  function goNext(c){document.getElementById('q'+c).classList.remove('active');showCard('q'+(c+1));updateProgress(c+1)}
+  function goBack(c){document.getElementById('q'+c).classList.remove('active');showCard('q'+(c-1));updateProgress(c-1)}
+  function updateProgress(s){document.getElementById('progress').style.width=(s/TOTAL*100)+'%';document.getElementById('progress-text').textContent=s+' / '+TOTAL}
+  function showToast(msg,type='success'){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.className='toast '+type;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)}
+
+  // ============================================================
+  //  RECOMMENDATION ENGINE
+  // ============================================================
+  function getRecommendation() {
+    const freq=(answers[2]||[])[0]||'', exp=(answers[3]||[])[0]||'';
+    const betSize=(answers[4]||[])[0]||'', betTypes=answers[5]||[], priority=(answers[6]||[])[0]||'';
+    let score={'High Rollers':0,'Premium':0,'Player Props':0};
+
+    // Frequency
+    if(freq==='Daily'){score['High Rollers']+=4;score['Premium']+=3}
+    if(freq==='Few Times a Week'){score['Premium']+=4;score['High Rollers']+=2}
+    if(freq==='Weekends Only'){score['Premium']+=3;score['Player Props']+=2}
+    if(freq==='Just Getting Started'){score['Premium']+=4}
+
+    // Experience
+    if(exp==='4+ Years'){score['High Rollers']+=3}
+    if(exp==='2–4 Years'){score['High Rollers']+=2;score['Premium']+=2}
+    if(exp==='6M–2 Years'){score['Premium']+=3}
+    if(exp==='0–6 Months'){score['Premium']+=3}
+
+    // Bet size — strongest High Rollers signal
+    if(betSize==='$500+'){score['High Rollers']+=6;score['Premium']+=1}
+    if(betSize==='$100–$500'){score['High Rollers']+=3;score['Premium']+=4}
+    if(betSize==='$25–$100'){score['Premium']+=4;score['Player Props']+=2}
+    if(betSize==='Under $25'){score['Premium']+=3;score['Player Props']+=3}
+
+    // Bet types — strongest Player Props signal
+    if(betTypes.includes('Props')){score['Player Props']+=5}
+    if(betTypes.includes('Same Game Parlay')){score['Player Props']+=4}
+    if(betTypes.includes('Moneyline')){score['Premium']+=2;score['High Rollers']+=1}
+    if(betTypes.includes('Spread')){score['Premium']+=2;score['High Rollers']+=1}
+    if(betTypes.includes('Parlays')){score['Premium']+=1;score['Player Props']+=1}
+    if(betTypes.includes('Over/Under')){score['Premium']+=1}
+
+    // Priority — direct tier mapping (strongest signal)
+    if(priority==='Winning Picks Daily'){score['Premium']+=6;score['High Rollers']+=2}
+    if(priority==='Props & SGP Builds'){score['Player Props']+=8}
+    if(priority==='VIP High-Stakes Access'){score['High Rollers']+=8}
+    if(priority==='Learning to Build My Edge'){score['Premium']+=5}
+
+    const sorted=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+    return{primary:sorted[0][0],secondary:sorted.slice(1).map(s=>s[0])};
+  }
+
+  function isChalkEligible(state){
+    if(!state)return false;
+    const n=state.toLowerCase().trim();
+    return CHALK_STATES.some(s=>{
+      if(n.includes('canada')&&s.toLowerCase().includes('canada'))return true;
+      return n===s.toLowerCase();
+    });
+  }
+
+  // ============================================================
+  //  SUBMIT
+  // ============================================================
+  async function submitSurvey(btn) {
+    btn.disabled=true;
+    document.getElementById('submit-label').textContent='Building your plan…';
+    document.getElementById('submit-spinner').style.display='block';
+
+    const state=(answers[7]||[])[0]||null;
+    const rec=getRecommendation();
+    const chalkEligible=isChalkEligible(state);
+
+    const payload={
+      sports:answers[1]?answers[1].join(', '):null,
+      frequency:answers[2]?answers[2][0]:null,
+      experience:answers[3]?answers[3][0]:null,
+      avg_bet_size:answers[4]?answers[4][0]:null,
+      bet_types:answers[5]?answers[5].join(', '):null,
+      priority:answers[6]?answers[6][0]:null,
+      state:state,
+      recommended_tier:rec.primary,
+      chalkboard_eligible:chalkEligible,
+      submitted_at:new Date().toISOString()
+    };
+
+    let saveSuccess=false;
+    if(SUPABASE_URL!=='YOUR_SUPABASE_URL'&&SUPABASE_KEY!=='YOUR_SUPABASE_ANON_KEY'){
+      try{
+        const res=await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Prefer':'return=minimal'},
+          body:JSON.stringify(payload)
+        });
+        if(res.ok||res.status===201)saveSuccess=true;
+        else console.error('Supabase error:',res.status,await res.text());
+      }catch(err){console.error('Network error:',err)}
+    }
+
+    btn.disabled=false;
+    document.getElementById('submit-label').textContent='See My Plan →';
+    document.getElementById('submit-spinner').style.display='none';
+    showResults(rec,state,chalkEligible);
+    if(saveSuccess)showToast('✓ Response saved!','success');
+    else if(SUPABASE_URL!=='YOUR_SUPABASE_URL')showToast('⚠ Could not save — check credentials','error');
+  }
+
+  function showResults(rec,state,chalkEligible) {
+    document.getElementById('q7').classList.remove('active');
+    document.getElementById('progress').style.width='100%';
+    document.getElementById('progress-text').textContent='✓';
+
+    const tier=TIERS[rec.primary];
+    document.getElementById('rec-tier-badge').innerHTML=tier.badge;
+    document.getElementById('rec-tier-name').textContent=tier.name;
+    document.getElementById('rec-tier-price').textContent=tier.price;
+    document.getElementById('rec-tier-desc').textContent=tier.desc;
+    document.getElementById('rec-join-btn').href=tier.url;
+    document.getElementById('rec-highlights').innerHTML=tier.highlights.map(h=>`<span>${h}</span>`).join('');
+
+    const alsoList=document.getElementById('also-rec-list');
+    alsoList.innerHTML='';
+    rec.secondary.forEach(name=>{
+      const t=TIERS[name];
+      const el=document.createElement('a');
+      el.className='mini-rec';el.href=t.url;el.target='_blank';
+      el.innerHTML=`<span class="mini-icon">${t.icon}</span><div class="mini-info"><div class="mini-name">${t.name}</div><div class="mini-desc">${t.desc.substring(0,80)}…</div><div class="mini-price">${t.price}</div></div><span class="mini-arrow">→</span>`;
+      alsoList.appendChild(el);
+    });
+
+    if(chalkEligible&&state){
+      document.getElementById('chalk-cta').classList.add('visible');
+      document.getElementById('chalk-state-name').textContent=state;
+    }
+
+    const list=document.getElementById('results-list');
+    list.innerHTML='';
+    for(let i=1;i<=TOTAL;i++){
+      const row=document.createElement('div');
+      row.className='result-row';
+      row.innerHTML=`<span class="label">${labels[i]}</span><span class="value">${(answers[i]||[]).join(', ')}</span>`;
+      list.appendChild(row);
+    }
+
+    const screen=document.getElementById('results-screen');
+    screen.classList.remove('visible');void screen.offsetWidth;screen.classList.add('visible');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
